@@ -33,6 +33,70 @@ std::uint32_t numberAt(const std::vector<std::byte>& bytes, std::size_t at, unsi
 
 } // namespace
 
+namespace {
+
+// The header of a made-up video of one 4x4 frame with one sound track, whose
+// frame claims to take `frameBytes`; none of them follow.
+std::vector<std::byte> videoWithoutItsFrame(std::uint32_t frameBytes) {
+    std::vector<std::byte> out;
+    const auto put = [&out](std::uint32_t value) {
+        for (unsigned i = 0; i < 4; ++i) {
+            out.push_back(static_cast<std::byte>((value >> (8U * i)) & 0xFFU));
+        }
+    };
+    const auto zeros = [&put](unsigned count) {
+        for (unsigned i = 0; i < count; ++i) {
+            put(0);
+        }
+    };
+    // Each of the four trees holds the value 0 alone: 73 bits, all clear but
+    // the start of the tree and of the trees of its low and its high bytes.
+    constexpr unsigned kTrees = 4;
+    constexpr unsigned kTreeBits = 73;
+    constexpr unsigned kTreeBytes = ((kTrees * kTreeBits) + 7) / 8;
+    std::vector<std::byte> trees(kTreeBytes);
+    for (unsigned tree = 0; tree < kTrees; ++tree) {
+        for (const unsigned start : {0U, 1U, 12U}) {
+            const unsigned bit = (tree * kTreeBits) + start;
+            trees.at(bit / 8) |= std::byte{1} << (bit % 8);
+        }
+    }
+    constexpr std::uint32_t kSoundBytes = 16;
+    constexpr std::uint32_t kSoundExists = 0x40000000U;
+    constexpr std::uint32_t kSoundRate = 11025;
+    put(0x324B4D53U); // SMK2
+    put(4);           // width
+    put(4);           // height
+    put(1);           // frames
+    put(100);         // milliseconds of a frame
+    put(0);           // flags
+    put(kSoundBytes); // the largest sound of each of the seven tracks
+    zeros(6);
+    put(kTreeBytes); // the packed trees, and the size of each of the four
+    zeros(4);
+    put(kSoundExists | kSoundRate); // the seven tracks
+    zeros(6);
+    put(0);                      // unused
+    put(frameBytes);             // the size of the frame
+    out.push_back(std::byte{0}); // the kind of the frame
+    out.insert(out.end(), trees.begin(), trees.end());
+    return out;
+}
+
+} // namespace
+
+TEST_CASE("SmackerVideo refuses a video whose frame is empty") {
+    const auto bytes = videoWithoutItsFrame(0);
+    CHECK_FALSE(SmackerVideo::open(bytes).ok());
+    CHECK_FALSE(SmackerVideo::sound(bytes).ok());
+}
+
+TEST_CASE("SmackerVideo refuses a video cut short") {
+    const auto bytes = videoWithoutItsFrame(16);
+    CHECK_FALSE(SmackerVideo::open(bytes).ok());
+    CHECK_FALSE(SmackerVideo::sound(bytes).ok());
+}
+
 TEST_CASE("data: the intro's video has its sound as long as it is" * doctest::skip(!mm6r::test::hasData())) {
     for (const char* archive : {"Anims1.vid", "Anims2.vid"}) {
         const auto vid = mm6r::data::VidArchive::open(*mm6r::test::dataPath() / "Anims" / archive);

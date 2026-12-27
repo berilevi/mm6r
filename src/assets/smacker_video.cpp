@@ -11,6 +11,16 @@ namespace mm6r::assets {
 using core::makeError;
 using core::Result;
 
+namespace {
+
+// libsmacker returns -1 for an error in a plain char, which is unsigned on
+// some platforms (ARM Linux): there a bare `< 0` never holds.
+bool failed(char result) {
+    return static_cast<signed char>(result) < 0;
+}
+
+} // namespace
+
 void SmackerVideo::Closer::operator()(void* video) const noexcept {
     smk_close(static_cast<smk>(video));
 }
@@ -38,8 +48,8 @@ Result<SmackerVideo> SmackerVideo::open(std::span<const std::byte> bytes) {
     unsigned long width = 0;
     unsigned long height = 0;
     unsigned char yScale = SMK_FLAG_Y_NONE;
-    if (smk_info_all(video, &frame, &frames, &microsecondsPerFrame) < 0 ||
-        smk_info_video(video, &width, &height, &yScale) < 0 || frames == 0 || width == 0 || height == 0) {
+    if (failed(smk_info_all(video, &frame, &frames, &microsecondsPerFrame)) ||
+        failed(smk_info_video(video, &width, &height, &yScale)) || frames == 0 || width == 0 || height == 0) {
         return makeError("a Smacker video without frames", "smk_info_all");
     }
     result.m_width = static_cast<u32>(width);
@@ -48,7 +58,7 @@ Result<SmackerVideo> SmackerVideo::open(std::span<const std::byte> bytes) {
     result.m_frameCount = frames;
     result.m_frameSeconds = microsecondsPerFrame / 1'000'000.0;
     smk_enable_all(video, SMK_VIDEO_TRACK);
-    if (smk_first(video) < 0) {
+    if (failed(smk_first(video))) {
         return makeError("the first frame does not decode", "smk_first");
     }
     result.decode();
@@ -89,8 +99,8 @@ Result<std::vector<std::byte>> SmackerVideo::sound(std::span<const std::byte> by
     std::array<unsigned char, 7> channels{};
     std::array<unsigned char, 7> bits{};
     std::array<unsigned long, 7> rates{};
-    if (smk_info_all(video, &frame, &frames, &microsecondsPerFrame) < 0 ||
-        smk_info_audio(video, &tracks, channels.data(), bits.data(), rates.data()) < 0) {
+    if (failed(smk_info_all(video, &frame, &frames, &microsecondsPerFrame)) ||
+        failed(smk_info_audio(video, &tracks, channels.data(), bits.data(), rates.data()))) {
         return makeError("a Smacker video without its header", "smk_info_audio");
     }
     std::vector<std::byte> out;
@@ -101,7 +111,7 @@ Result<std::vector<std::byte>> SmackerVideo::sound(std::span<const std::byte> by
     smk_enable_all(video, SMK_AUDIO_TRACK_0);
     std::vector<std::byte> samples;
     for (unsigned long f = 0; f < frames; ++f) {
-        if ((f == 0 ? smk_first(video) : smk_next(video)) < 0) {
+        if (failed(f == 0 ? smk_first(video) : smk_next(video))) {
             return makeError("the sound does not decode", "smk_next");
         }
         const unsigned char* chunk = smk_get_audio(video, 0);
@@ -140,7 +150,7 @@ Result<std::vector<std::byte>> SmackerVideo::sound(std::span<const std::byte> by
 Result<void> SmackerVideo::next() {
     auto* video = static_cast<smk>(m_video.get());
     const char state = m_frame + 1 < m_frameCount ? smk_next(video) : smk_first(video);
-    if (state < 0) {
+    if (failed(state)) {
         return makeError("a frame does not decode", "smk_next");
     }
     m_frame = m_frame + 1 < m_frameCount ? m_frame + 1 : 0;

@@ -12,3 +12,9 @@ tools.cmake.cmaketoolchain:generator=Ninja
 # larger pool; the game itself asks for 3 frames (Renderer::create).
 bgfx/*:tools.build:cxxflags=["-DBGFX_CONFIG_MAX_FRAME_LATENCY=16"]
 bgfx/*:tools.info.package_id:confs=["tools.build:cxxflags"]
+{% if platform.system() == "Linux" and platform.machine() == "aarch64" %}
+# libsmacker returns and checks -1 in a plain char, which is unsigned here;
+# the flag is part of the package's id, so that no package built without it is taken.
+libsmacker/*:tools.build:cflags=["-fsigned-char"]
+libsmacker/*:tools.info.package_id:confs=["tools.build:cflags"]
+{% endif %}
