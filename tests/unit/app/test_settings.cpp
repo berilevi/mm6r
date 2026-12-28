@@ -150,9 +150,10 @@ TEST_CASE("settings: the volumes and the mouse, as shipped and the player's") {
     CHECK_FALSE(own.value().invertMouse);
     CHECK(own.value().jumpFlies);
     CHECK(own.value().showOutline);
+    CHECK_FALSE(own.value().skipIntro);
     const auto read = mm6r::app::readSettings(
         IniFile::parse("[mm6r]\nSoundVolume=30\nVoiceVolume=0\nMouseSpeed=250\nInvertMouse=1\nJumpFlies=0\n"
-                       "ShowOutline=0\n"),
+                       "ShowOutline=0\nSkipIntro=1\n"),
         defaults, "mm6.ini");
     REQUIRE(read);
     CHECK(read.value().soundVolume == 30);
@@ -161,6 +162,7 @@ TEST_CASE("settings: the volumes and the mouse, as shipped and the player's") {
     CHECK(read.value().invertMouse);
     CHECK_FALSE(read.value().jumpFlies);
     CHECK_FALSE(read.value().showOutline);
+    CHECK(read.value().skipIntro);
     const auto refused = [&defaults](const char* text) {
         return !mm6r::app::readSettings(IniFile::parse(text), defaults, "mm6.ini");
     };
@@ -181,6 +183,7 @@ TEST_CASE("settings: all of them written into the section, read back the same") 
     settings.invertMouse = true;
     settings.jumpFlies = false;
     settings.showOutline = false;
+    settings.skipIntro = true;
     settings.keys.jump = Binding::ofKeys({mm6r::platform::Key::X, mm6r::platform::Key::RightShift});
     settings.keys.fullscreen = Binding::ofKey(mm6r::platform::Key::F10);
     settings.keys.trigger = {};
@@ -202,6 +205,7 @@ TEST_CASE("settings: all of them written into the section, read back the same") 
     CHECK(again.value().invertMouse);
     CHECK_FALSE(again.value().jumpFlies);
     CHECK_FALSE(again.value().showOutline);
+    CHECK(again.value().skipIntro);
     CHECK(same(again.value().keys.jump, settings.keys.jump));
     CHECK(same(again.value().keys.fullscreen, settings.keys.fullscreen));
     CHECK(again.value().keys.trigger.inputs.empty());

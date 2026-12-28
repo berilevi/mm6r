@@ -26,6 +26,7 @@ constexpr std::string_view kJumpFlies = "JumpFlies";
 constexpr std::string_view kWalkSound = "WalkSound";
 constexpr std::string_view kShowDamage = "ShowDamage";
 constexpr std::string_view kShowOutline = "ShowOutline";
+constexpr std::string_view kSkipIntro = "SkipIntro";
 constexpr std::string_view kHeight = "WindowHeight";
 // The command "fullscreen" has its own name here, beside the setting
 // Fullscreen.
@@ -106,7 +107,8 @@ core::Result<Settings> readSettings(const IniFile& file, const IniFile& defaults
              {std::pair{kFullscreen, &out.display.fullscreen}, std::pair{kMaximized, &out.display.maximized},
               std::pair{kInvertMouse, &out.invertMouse}, std::pair{kAlwaysRun, &out.alwaysRun},
               std::pair{kJumpFlies, &out.jumpFlies}, std::pair{kWalkSound, &out.walkSound},
-              std::pair{kShowDamage, &out.showDamage}, std::pair{kShowOutline, &out.showOutline}}) {
+              std::pair{kShowDamage, &out.showDamage}, std::pair{kShowOutline, &out.showOutline},
+              std::pair{kSkipIntro, &out.skipIntro}}) {
             if (lower == lowered(name)) {
                 flag = target;
             }
@@ -171,7 +173,8 @@ void putSettings(IniFile& file, const Settings& settings) {
     for (const auto& [key, on] :
          {std::pair{kInvertMouse, settings.invertMouse}, std::pair{kAlwaysRun, settings.alwaysRun},
           std::pair{kJumpFlies, settings.jumpFlies}, std::pair{kWalkSound, settings.walkSound},
-          std::pair{kShowDamage, settings.showDamage}, std::pair{kShowOutline, settings.showOutline}}) {
+          std::pair{kShowDamage, settings.showDamage}, std::pair{kShowOutline, settings.showOutline},
+          std::pair{kSkipIntro, settings.skipIntro}}) {
         file.set(kSettingsSection, key, on ? "1" : "0");
     }
     for (const auto& command : commands()) {

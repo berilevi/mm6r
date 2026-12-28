@@ -603,7 +603,7 @@ int play(const Arguments& args) {
         return fail(game.error());
     }
     if (title) {
-        game.value()->openTitle(*title, /*intro=*/true);
+        game.value()->openTitle(*title, /*intro=*/!settings.skipIntro);
     }
 
     if (args.at) {

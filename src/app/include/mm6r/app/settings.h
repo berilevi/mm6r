@@ -33,6 +33,8 @@ struct Settings {
     bool showDamage = true;
     // The one aimed at outlined (InGame::aimAhead); aimed at and named all the same without.
     bool showOutline = true;
+    // The game begins at the title, without the videos of the intro.
+    bool skipIntro = false;
 };
 
 // The bounds of the mouse's speed, percent.
@@ -41,10 +43,10 @@ inline constexpr int kMostMouseSpeed = 400;
 
 // The settings of the [mm6r] section of `file` over those of `defaults` (the
 // section as shipped, ui/mm6r.ini): Fullscreen, Maximized, InvertMouse,
-// AlwaysRun, JumpFlies, WalkSound, ShowDamage and ShowOutline (0 or 1), WindowWidth and WindowHeight (whole
-// numbers from 1), MusicVolume, SoundVolume and VoiceVolume (0 to 100), MouseSpeed (10 to 400), and each
-// command of ControlKeys by its name, its keys by name with commas between them (no key: nothing after the
-// =). A key of the section not known is an error.
+// AlwaysRun, JumpFlies, WalkSound, ShowDamage, ShowOutline and SkipIntro (0 or 1), WindowWidth and
+// WindowHeight (whole numbers from 1), MusicVolume, SoundVolume and VoiceVolume (0 to 100), MouseSpeed (10 to
+// 400), and each command of ControlKeys by its name, its keys by name with commas between them (no key:
+// nothing after the =). A key of the section not known is an error.
 [[nodiscard]] core::Result<Settings> readSettings(const IniFile& file, const IniFile& defaults,
                                                   std::string_view source);
 
