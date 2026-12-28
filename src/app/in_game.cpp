@@ -9953,7 +9953,8 @@ void InGame::aimAhead() {
         colour = blow;
     }
     m_aimShown = true;
-    m_view->setOutline(m_aimed, colour, std::max(1.0f, std::floor(m_displayScale)));
+    m_view->setOutline(m_settings.showOutline ? m_aimed : std::nullopt, colour,
+                       std::max(1.0f, std::floor(m_displayScale)));
 }
 
 bool InGame::handleEvent(const platform::Event& event) {
