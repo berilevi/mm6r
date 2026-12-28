@@ -10,6 +10,9 @@ if(MSVC)
     target_compile_definitions(mm6r_options INTERFACE NOMINMAX WIN32_LEAN_AND_MEAN)
 else()
     target_compile_options(mm6r_options INTERFACE -Wall -Wextra -Wpedantic -Werror)
+    # No a * b + c rounded once where the processor can (ARM, not x86-64's
+    # baseline): the simulation is the same on every platform.
+    target_compile_options(mm6r_options INTERFACE -ffp-contract=off)
 endif()
 
 # mm6r_add_module(<name> [SOURCES ...] [DEPS ...])

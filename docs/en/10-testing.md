@@ -24,7 +24,7 @@ References (`tests/golden/*.json`) contain **only numbers** taken from the origi
 
 ## Determinism
 
-A simulation with a fixed seed and recorded input must produce a bit-identical state on all platforms: the test compares the state hash after N steps. Floating point — no `-ffast-math`, identical flags on all compilers.
+A simulation with a fixed seed and recorded input must produce a bit-identical state on all platforms: the test compares the state hash after N steps. Floating point — no `-ffast-math`, `-ffp-contract=off`, identical flags on all compilers.
 
 ## CI
 
