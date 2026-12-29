@@ -1,6 +1,7 @@
 #include "mm6r/app/app.h"
 
 #include "mm6r/app/frame_meter.h"
+#include "mm6r/app/game_cursors.h"
 #include "mm6r/app/in_game.h"
 #include "mm6r/app/ini_file.h"
 #include "mm6r/app/music_player.h"
@@ -237,9 +238,8 @@ Arguments parseArguments(int argc, char** argv) {
     return result;
 }
 
-// The cursor `name` of the program in `gameDir` (MM6.exe, case aside), if
-// it is there.
-std::optional<data::ExeCursor> exeCursor(const std::filesystem::path& gameDir, std::string_view name) {
+// Read the player's MM6.exe once. Either cursor may be missing.
+GameCursors exeCursors(const std::filesystem::path& gameDir) {
     std::error_code error;
     for (const auto& file : std::filesystem::directory_iterator(gameDir, error)) {
         auto lower = file.path().filename().string();
@@ -252,14 +252,17 @@ std::optional<data::ExeCursor> exeCursor(const std::filesystem::path& gameDir, s
         std::ifstream in(file.path(), std::ios::binary);
         const std::vector<char> raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
         const auto bytes = std::as_bytes(std::span(raw));
-        auto cursor = data::readExeCursor(bytes, name, file.path().filename().string());
-        if (!cursor) {
-            core::logger("app")->warn("{}: {}", cursor.error().message, cursor.error().context);
-            return std::nullopt;
-        }
-        return std::move(cursor).value();
+        const auto read = [&](std::string_view name) -> std::optional<data::ExeCursor> {
+            auto cursor = data::readExeCursor(bytes, name, file.path().filename().string());
+            if (!cursor) {
+                core::logger("app")->warn("{}: {}", cursor.error().message, cursor.error().context);
+                return std::nullopt;
+            }
+            return std::move(cursor).value();
+        };
+        return {.arrow = read("ARROW"), .target = read("TARGET")};
     }
-    return std::nullopt;
+    return {};
 }
 
 // The whole of a file; empty if it cannot be read.
@@ -352,9 +355,7 @@ int play(const Arguments& args) {
     if (!args.map.empty()) {
         rules.newGame.map = args.map;
     }
-    // The target cursor of the player's MM6.exe (read from the exe: the one
-    // it shows while a spell waits for what it is cast on); none, the cross.
-    const auto target = exeCursor(*gameDir, "TARGET");
+    const auto cursors = exeCursors(*gameDir);
     platform::setCrashNote("game", gameDir->generic_string());
     // What mm6r writes of its own beside its files (the images made once,
     // the notes of F6 and of slow frames), else in the user's folder.
@@ -625,7 +626,7 @@ int play(const Arguments& args) {
     }
     game.value()->setInvulnerable(args.god);
     game.value()->setLogChecked(args.checkLog);
-    game.value()->setAimCursor(target.has_value());
+    game.value()->setAimCursor(cursors.target.has_value());
     // F6 notes where the party is: a line of options to start there again,
     // added to mm6r-spot.txt beside the program (checks).
     const auto spotFile = written / "mm6r-spot.txt";
@@ -638,7 +639,8 @@ int play(const Arguments& args) {
     std::size_t pressed = 0;
     bool relativeMouse = false;
     bool fullscreen = display.fullscreen;
-    bool aiming = false;
+    const data::ExeCursor* lastCursor = nullptr;
+    int lastCursorScale = 0;
     auto placeNoted = std::chrono::steady_clock::time_point{};
     // The window as it is when neither full screen nor maximized, kept for
     // the next start.
@@ -739,7 +741,7 @@ int play(const Arguments& args) {
             }
             game.value()->setInvulnerable(args.god);
             game.value()->setLogChecked(args.checkLog);
-            game.value()->setAimCursor(target.has_value());
+            game.value()->setAimCursor(cursors.target.has_value());
             continue;
         }
         // The Load window's save: the game goes on from it, as it was saved
@@ -758,7 +760,7 @@ int play(const Arguments& args) {
             }
             game.value()->setInvulnerable(args.god);
             game.value()->setLogChecked(args.checkLog);
-            game.value()->setAimCursor(target.has_value());
+            game.value()->setAimCursor(cursors.target.has_value());
             continue;
         }
         // Where the party is, for a crash report: once a second.
@@ -802,12 +804,14 @@ int play(const Arguments& args) {
             window.value()->setRelativeMouse(relative);
             relativeMouse = relative;
         }
-        // The exe's target while a spell waits for what it is cast on.
-        if (const bool aimNow = game.value()->aiming(); aimNow != aiming) {
-            window.value()->setCursor(aimNow && target ? &target->image : nullptr,
-                                      target ? IVec2(target->hotX, target->hotY) : IVec2(0),
-                                      static_cast<int>(std::lround(window.value()->pointScale())));
-            aiming = aimNow;
+        const float displayScale = window.value()->displayScale();
+        const auto* cursor = cursors.select(game.value()->aiming());
+        const int cursorScale = static_cast<int>(std::lround(displayScale));
+        if (cursor != lastCursor || (cursor && cursorScale != lastCursorScale)) {
+            window.value()->setCursor(cursor ? &cursor->image : nullptr,
+                                      cursor ? IVec2(cursor->hotX, cursor->hotY) : IVec2(0), cursorScale);
+            lastCursor = cursor;
+            lastCursorScale = cursorScale;
         }
         if (!window.value()->fullscreen()) {
             left.maximized = window.value()->maximized();
@@ -819,7 +823,7 @@ int play(const Arguments& args) {
         const GameRect drawn = fitAspect(window.value()->pixelSize());
         renderer.value()->setGameRect(drawn.origin, drawn.size);
         renderer.value()->beginFrame(kClearColor);
-        game.value()->setDisplayScale(window.value()->displayScale());
+        game.value()->setDisplayScale(displayScale);
         const auto drawing = Clock::now();
         game.value()->draw(drawn.size, drawn.origin);
         const auto drew = Clock::now();

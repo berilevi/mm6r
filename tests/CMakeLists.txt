@@ -6,6 +6,7 @@ add_executable(mm6r_tests
     unit/app/test_load_window.cpp
     unit/app/test_content_hint.cpp
     unit/app/test_controls.cpp
+    unit/app/test_game_cursors.cpp
     unit/app/test_game_menu.cpp
     unit/app/test_house_screen.cpp
     unit/app/test_minimap.cpp

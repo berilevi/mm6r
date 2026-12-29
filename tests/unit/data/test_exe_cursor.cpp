@@ -126,7 +126,7 @@ TEST_CASE("readExeCursor: another name, or not a program, is an error") {
     CHECK_FALSE(readExeCursor(cut, "TARGET", "test.exe").ok());
 }
 
-TEST_CASE("readExeCursor reads the target of the player's MM6.exe") {
+TEST_CASE("readExeCursor reads the arrow and target of the player's MM6.exe") {
     const auto data = mm6r::test::dataPath();
     if (!data) {
         return;
@@ -148,9 +148,14 @@ TEST_CASE("readExeCursor reads the target of the player's MM6.exe") {
     for (std::size_t i = 0; i < raw.size(); ++i) {
         bytes[i] = static_cast<std::byte>(raw[i]);
     }
-    const auto cursor = readExeCursor(bytes, "TARGET", exe.filename().string());
-    REQUIRE(cursor.ok());
-    CHECK(cursor.value().image.width() > 0);
-    CHECK(cursor.value().hotX < static_cast<int>(cursor.value().image.width()));
-    CHECK(cursor.value().hotY < static_cast<int>(cursor.value().image.height()));
+    for (const auto* name : {"ARROW", "TARGET"}) {
+        CAPTURE(name);
+        const auto cursor = readExeCursor(bytes, name, exe.filename().string());
+        REQUIRE(cursor.ok());
+        CHECK_FALSE(cursor.value().image.empty());
+        CHECK(cursor.value().hotX >= 0);
+        CHECK(cursor.value().hotY >= 0);
+        CHECK(cursor.value().hotX < static_cast<int>(cursor.value().image.width()));
+        CHECK(cursor.value().hotY < static_cast<int>(cursor.value().image.height()));
+    }
 }

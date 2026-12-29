@@ -9,7 +9,6 @@
 #include <cstdint>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 namespace mm6r::platform {
 
@@ -77,20 +76,25 @@ void Window::setCursor(const core::Image* picture, IVec2 hot, int scale) {
     SDL_Cursor* made = nullptr;
     if (picture != nullptr && !picture->empty()) {
         scale = std::max(scale, 1);
-        const auto size = static_cast<u32>(scale);
-        const u32 width = picture->width() * size;
-        const u32 height = picture->height() * size;
-        std::vector<core::Rgba8> pixels(std::size_t{width} * height);
-        for (u32 y = 0; y < height; ++y) {
-            for (u32 x = 0; x < width; ++x) {
-                pixels[(std::size_t{y} * width) + x] = picture->at(x / size, y / size);
-            }
-        }
+        auto pixels = picture->pixels();
+        const int width = static_cast<int>(picture->width());
+        const int height = static_cast<int>(picture->height());
         if (SDL_Surface* surface =
-                SDL_CreateSurfaceFrom(static_cast<int>(width), static_cast<int>(height),
-                                      SDL_PIXELFORMAT_RGBA32, pixels.data(), static_cast<int>(width * 4));
-            surface != nullptr) {
-            made = SDL_CreateColorCursor(surface, hot.x * scale, hot.y * scale);
+                SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels.data(), width * 4)) {
+            SDL_Surface* large =
+                scale > 1 ? SDL_ScaleSurface(surface, width * scale, height * scale, SDL_SCALEMODE_NEAREST)
+                          : nullptr;
+            // Wayland uses logical cursor dimensions and chooses the matching
+            // pixel buffer. On pixel-based displays scale the hotspot too.
+            if (large && SDL_GetWindowPixelDensity(m_window) > 1.0f) {
+                SDL_AddSurfaceAlternateImage(surface, large);
+                made = SDL_CreateColorCursor(surface, hot.x, hot.y);
+            } else if (large) {
+                made = SDL_CreateColorCursor(large, hot.x * scale, hot.y * scale);
+            } else {
+                made = SDL_CreateColorCursor(surface, hot.x, hot.y);
+            }
+            SDL_DestroySurface(large);
             SDL_DestroySurface(surface);
         }
     }
