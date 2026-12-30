@@ -68,6 +68,10 @@ TEST_CASE("SettingsModel: the volumes and the mouse's speed by the original's te
     model.toggleShowDamage();
     CHECK_FALSE(model.settings().walkSound);
     CHECK_FALSE(model.settings().showDamage);
+    model.toggleShowOutline();
+    model.toggleSkipIntro();
+    CHECK_FALSE(model.settings().showOutline);
+    CHECK(model.settings().skipIntro);
     CHECK(model.preset() == KeyPreset::Modern);
     model.toggleAlwaysRun();
     CHECK_FALSE(model.settings().alwaysRun);

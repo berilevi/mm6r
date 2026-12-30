@@ -24,18 +24,24 @@
         {"type": "image", "image": "controlbg", "offset": [10, 58], "size": [23, 20], "crop": [10, 159, 23, 20]},
         {"type": "image", "image": "controlbg", "offset": [33, 58], "size": [180, 20], "crop": [150, 159, 60, 20]},
         {"type": "image", "image": "controlbg", "offset": [213, 58], "size": [25, 20], "crop": [213, 159, 25, 20]},
-        {"type": "label", "text": "{settings.text.fullscreen}", "offset": [40, 58], "size": [190, 19], "caps": true},
+        {"type": "label", "text": "{settings.text.fullscreen}", "offset": [35, 58], "size": [190, 19], "caps": true},
         {"type": "image", "image": "con_x", "offset": [13, 60], "size": [16, 16], "visibleIf": "{settings.fullscreen}"},
         {"type": "button", "command": "settings.fullscreen", "offset": [10, 58], "size": [228, 20]},
         {"type": "image", "image": "controlbg", "offset": [10, 81], "size": [23, 20], "crop": [10, 159, 23, 20]},
         {"type": "image", "image": "controlbg", "offset": [33, 81], "size": [180, 20], "crop": [150, 159, 60, 20]},
         {"type": "image", "image": "controlbg", "offset": [213, 81], "size": [25, 20], "crop": [213, 159, 25, 20]},
-        {"type": "label", "text": "{settings.text.frameRate}", "offset": [40, 81], "size": [190, 19], "caps": true},
+        {"type": "label", "text": "{settings.text.frameRate}", "offset": [35, 81], "size": [190, 19], "caps": true},
         {"type": "image", "image": "con_x", "offset": [13, 83], "size": [16, 16], "visibleIf": "{settings.frameRate}"},
         {"type": "button", "command": "settings.frameRate", "offset": [10, 81], "size": [228, 20]},
         {"type": "image", "image": "controlbg", "offset": [10, 104], "size": [228, 20], "crop": [10, 178, 228, 20]},
         {"type": "image", "image": "con_x", "offset": [13, 106], "size": [16, 16], "visibleIf": "{settings.showDamage}"},
-        {"type": "button", "command": "settings.showDamage", "offset": [10, 104], "size": [228, 20]}
+        {"type": "button", "command": "settings.showDamage", "offset": [10, 104], "size": [228, 20]},
+        {"type": "image", "image": "controlbg", "offset": [10, 127], "size": [23, 20], "crop": [10, 159, 23, 20]},
+        {"type": "image", "image": "controlbg", "offset": [33, 127], "size": [180, 20], "crop": [150, 159, 60, 20]},
+        {"type": "image", "image": "controlbg", "offset": [213, 127], "size": [25, 20], "crop": [213, 159, 25, 20]},
+        {"type": "label", "text": "{settings.text.skipIntro}", "offset": [35, 127], "size": [190, 19], "caps": true},
+        {"type": "image", "image": "con_x", "offset": [13, 129], "size": [16, 16], "visibleIf": "{settings.skipIntro}"},
+        {"type": "button", "command": "settings.skipIntro", "offset": [10, 127], "size": [228, 20]}
       ]},
       {"type": "panel", "size": [460, 344], "visibleIf": "{settings.page.audio}", "children": [
         {"type": "image", "image": "controlbg", "offset": [11, 56], "size": [198, 42], "crop": [251, 7, 198, 42]},
@@ -206,7 +212,12 @@
         {"type": "label", "text": "{settings.text.keysHint}", "offset": [11, 322], "size": [236, 14], "wrapUp": true}
       ]},
       {"type": "panel", "size": [460, 344], "visibleIf": "{settings.page.enhanced}", "children": [
-        {"type": "label", "text": "{settings.text.enhancedNone}", "offset": [11, 60], "size": [438, 14], "align": "center"}
+        {"type": "image", "image": "controlbg", "offset": [10, 58], "size": [23, 20], "crop": [10, 159, 23, 20]},
+        {"type": "image", "image": "controlbg", "offset": [33, 58], "size": [180, 20], "crop": [150, 159, 60, 20]},
+        {"type": "image", "image": "controlbg", "offset": [213, 58], "size": [25, 20], "crop": [213, 159, 25, 20]},
+        {"type": "label", "text": "{settings.text.showOutline}", "offset": [35, 58], "size": [190, 19], "caps": true},
+        {"type": "image", "image": "con_x", "offset": [13, 60], "size": [16, 16], "visibleIf": "{settings.showOutline}"},
+        {"type": "button", "command": "settings.showOutline", "offset": [10, 58], "size": [228, 20]}
       ]},
       {"type": "image", "image": "controlbg", "offset": [253, 304], "size": [94, 32], "crop": [150, 160, 60, 17]},
       {"type": "bevel", "offset": [253, 304], "size": [94, 32], "thickness": 2},

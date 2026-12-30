@@ -3725,6 +3725,10 @@ void InGame::runSettings(std::string_view command, const ui::Placed& pressed) {
         m_frameRateAsked = true;
     } else if (command == "settings.showDamage") {
         m_settingsModel.toggleShowDamage();
+    } else if (command == "settings.showOutline") {
+        m_settingsModel.toggleShowOutline();
+    } else if (command == "settings.skipIntro") {
+        m_settingsModel.toggleSkipIntro();
     } else if (command == "settings.walkSound") {
         m_settingsModel.toggleWalkSound();
     } else if (command == "settings.alwaysRun") {
@@ -3815,6 +3819,12 @@ void InGame::drawSettings(IVec2 viewport) {
         }
         if (rest == "walkSound") {
             return yes(settings.walkSound);
+        }
+        if (rest == "showOutline") {
+            return yes(settings.showOutline);
+        }
+        if (rest == "skipIntro") {
+            return yes(settings.skipIntro);
         }
         if (rest == "alwaysRun") {
             return yes(settings.alwaysRun);

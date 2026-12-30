@@ -175,6 +175,16 @@ void SettingsModel::toggleShowDamage() noexcept {
     m_changed = true;
 }
 
+void SettingsModel::toggleShowOutline() noexcept {
+    m_settings.showOutline = !m_settings.showOutline;
+    m_changed = true;
+}
+
+void SettingsModel::toggleSkipIntro() noexcept {
+    m_settings.skipIntro = !m_settings.skipIntro;
+    m_changed = true;
+}
+
 void SettingsModel::toggleAlwaysRun() noexcept {
     m_settings.alwaysRun = !m_settings.alwaysRun;
     m_changed = true;
