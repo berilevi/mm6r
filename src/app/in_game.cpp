@@ -3729,6 +3729,8 @@ void InGame::runSettings(std::string_view command, const ui::Placed& pressed) {
         m_settingsModel.toggleShowOutline();
     } else if (command == "settings.skipIntro") {
         m_settingsModel.toggleSkipIntro();
+    } else if (command == "settings.useSystemCursor") {
+        m_settingsModel.toggleUseSystemCursor();
     } else if (command == "settings.walkSound") {
         m_settingsModel.toggleWalkSound();
     } else if (command == "settings.alwaysRun") {
@@ -3825,6 +3827,9 @@ void InGame::drawSettings(IVec2 viewport) {
         }
         if (rest == "skipIntro") {
             return yes(settings.skipIntro);
+        }
+        if (rest == "useSystemCursor") {
+            return yes(settings.useSystemCursor);
         }
         if (rest == "alwaysRun") {
             return yes(settings.alwaysRun);

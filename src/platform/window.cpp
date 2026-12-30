@@ -542,11 +542,6 @@ float Window::displayScale() const {
     return scale > 0.0f ? scale : 1.0f;
 }
 
-float Window::pointScale() const {
-    const float density = SDL_GetWindowPixelDensity(m_window);
-    return displayScale() / (density > 0.0f ? density : 1.0f);
-}
-
 void Window::startTextInput() const {
     SDL_StartTextInput(m_window);
 }

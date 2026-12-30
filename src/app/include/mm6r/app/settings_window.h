@@ -73,6 +73,8 @@ public:
     // The outline of the one aimed at, and the intro's videos skipped, each on and off.
     void toggleShowOutline() noexcept;
     void toggleSkipIntro() noexcept;
+    // The system's pointer or the game's arrow.
+    void toggleUseSystemCursor() noexcept;
     void toggleAlwaysRun() noexcept;
     void toggleJumpFlies() noexcept;
 

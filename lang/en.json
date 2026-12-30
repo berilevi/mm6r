@@ -132,6 +132,7 @@
     "frameRate": "Frame rate",
     "showOutline": "Outline the target",
     "skipIntro": "Skip the intro",
+    "useSystemCursor": "Use system cursor",
     "musicMissing": "No music found: put the game's tracks (2.mp3 to 16.mp3) into its Music folder",
     "preset": {"modern": "Modern", "classic": "Classic", "own": "Your own"},
     "presetTitle": "Keys",

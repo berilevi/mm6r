@@ -185,6 +185,11 @@ void SettingsModel::toggleSkipIntro() noexcept {
     m_changed = true;
 }
 
+void SettingsModel::toggleUseSystemCursor() noexcept {
+    m_settings.useSystemCursor = !m_settings.useSystemCursor;
+    m_changed = true;
+}
+
 void SettingsModel::toggleAlwaysRun() noexcept {
     m_settings.alwaysRun = !m_settings.alwaysRun;
     m_changed = true;

@@ -13,7 +13,7 @@ While a spell waits for the monster it is cast on, the original turns the mouse 
 The game reads cursors from the resources of the player's `MM6.exe` (found in the game directory, case aside) at start, as it reads the LODs: `data::readExeCursor` parses the PE resource directory (03, "Cursors of the exe") and the platform sets the picture as the system cursor (`platform::Window::setCursor`), grown by the monitor's scale.
 
 - Read at run time from the player's copy, never stored in the repository; only its name is in the code, as a LOD entry's would be.
-- The normal pointer uses `ARROW`. If it is missing or unreadable, the system pointer remains available.
+- The normal pointer uses `ARROW` when the player turns off the setting `UseSystemCursor` (on as shipped: the system pointer). If it is missing or unreadable, the system pointer remains available.
 - Aiming a spell switches to `TARGET`. If it is unavailable, the game draws a cross over the normal pointer.
 - The game reads both cursors from the same file in memory. On high-density displays it supplies SDL with a larger image while keeping the click point in logical coordinates.
 

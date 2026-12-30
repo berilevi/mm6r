@@ -805,7 +805,7 @@ int play(const Arguments& args) {
             relativeMouse = relative;
         }
         const float displayScale = window.value()->displayScale();
-        const auto* cursor = cursors.select(game.value()->aiming());
+        const auto* cursor = cursors.select(game.value()->aiming(), settings.useSystemCursor);
         const int cursorScale = static_cast<int>(std::lround(displayScale));
         if (cursor != lastCursor || (cursor && cursorScale != lastCursorScale)) {
             window.value()->setCursor(cursor ? &cursor->image : nullptr,

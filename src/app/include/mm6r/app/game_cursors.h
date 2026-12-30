@@ -11,10 +11,13 @@ struct GameCursors {
     std::optional<data::ExeCursor> target;
 
     // Without TARGET the game draws a cross over the normal pointer.
-    // Without ARROW the normal pointer is the system default.
-    [[nodiscard]] const data::ExeCursor* select(bool aiming) const {
-        const auto& cursor = aiming && target ? target : arrow;
-        return cursor ? &*cursor : nullptr;
+    // Without ARROW, or with the system's pointer chosen (UseSystemCursor),
+    // the normal pointer is the system default.
+    [[nodiscard]] const data::ExeCursor* select(bool aiming, bool systemPointer) const {
+        if (aiming && target) {
+            return &*target;
+        }
+        return arrow && !systemPointer ? &*arrow : nullptr;
     }
 };
 

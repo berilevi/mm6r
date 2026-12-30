@@ -210,9 +210,6 @@ public:
     // Content scale of the monitor the window is on (1 at 96 DPI, 2 at 200%):
     // how much UI sizes given in pixels at 100% should grow.
     [[nodiscard]] float displayScale() const;
-    // The same in the units of cursors and window sizes: on macOS those are
-    // points, which the pixel density has scaled already.
-    [[nodiscard]] float pointScale() const;
     [[nodiscard]] core::Result<NativeWindow> nativeWindow() const;
 
     // Starts delivering TextInput events for this window.

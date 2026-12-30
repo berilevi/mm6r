@@ -22,7 +22,9 @@
     "T": [{"image": "controlbg", "crop": [143, 115, 10, 9]}],
     "U": [{"image": "controlbg", "crop": [98, 165, 9, 9]}],
     "V": [{"image": "controlbg", "crop": [353, 14, 10, 9]}],
-    "W": [{"image": "controlbg", "crop": [69, 185, 12, 9]}]
+    "W": [{"image": "controlbg", "crop": [69, 185, 12, 9]}],
+    "Y": [{"image": "controlbg", "crop": [355, 16, 7, 5]},
+          {"image": "controlbg", "crop": [329, 69, 3, 4], "at": [2, 5]}]
   },
   "bigGlyphs": {
     "C": [{"image": "controlbg", "crop": [268, 112, 11, 12]}],

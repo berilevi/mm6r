@@ -70,6 +70,8 @@ TEST_CASE("SettingsModel: the volumes and the mouse's speed by the original's te
     CHECK_FALSE(model.settings().showDamage);
     model.toggleShowOutline();
     model.toggleSkipIntro();
+    model.toggleUseSystemCursor();
+    CHECK_FALSE(model.settings().useSystemCursor);
     CHECK_FALSE(model.settings().showOutline);
     CHECK(model.settings().skipIntro);
     CHECK(model.preset() == KeyPreset::Modern);
