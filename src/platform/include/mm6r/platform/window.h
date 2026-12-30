@@ -174,6 +174,18 @@ std::optional<Event> pollEvent();
 // The directory of the program (requires a live Platform); empty if unknown.
 [[nodiscard]] std::filesystem::path programDirectory();
 
+// The user's own folder of the system for what mm6r writes (made if it is
+// not there); empty if there is none.
+[[nodiscard]] std::filesystem::path userDirectory();
+
+// Asks the player for a folder in the system's dialog, waiting for the
+// answer; none when it is dismissed, an error when the system has no
+// dialog. Requires a live Platform.
+core::Result<std::optional<std::filesystem::path>> askFolder(const std::string& title);
+
+// A message in a window of its own, waiting until it is closed.
+void showMessage(const std::string& title, const std::string& text, bool error);
+
 // Native handles the renderer needs to create its swap chain.
 struct NativeWindow {
     enum class Kind { Default, Wayland };

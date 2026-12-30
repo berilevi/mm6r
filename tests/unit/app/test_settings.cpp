@@ -337,3 +337,46 @@ TEST_CASE(
     CHECK(mm6r::app::ownWrittenFolder(program, /*writable=*/false, local) == local / "mm6r");
     CHECK(mm6r::app::ownWrittenFolder(program, /*writable=*/false, {}).empty());
 }
+
+TEST_CASE("places: installed (a macOS app, a Linux prefix) it writes into the user's folder") {
+    const auto root = std::filesystem::temp_directory_path() / "mm6r-installed-test";
+    std::filesystem::remove_all(root);
+    const auto user = root / "user";
+    const auto install = [](const std::filesystem::path& share) {
+        std::filesystem::create_directories(share / "rules");
+        std::ofstream(share / "rules" / "mm6.json") << "{}";
+    };
+    // Nothing installed: none.
+    const auto bin = root / "prefix" / "bin";
+    std::filesystem::create_directories(bin);
+    CHECK_FALSE(mm6r::app::installedFiles(bin, user).has_value());
+    // <prefix>/bin/mm6r with <prefix>/share/mm6r.
+    install(root / "prefix" / "share" / "mm6r");
+    const auto linux_ = mm6r::app::installedFiles(bin, user);
+    REQUIRE(linux_.has_value());
+    CHECK(std::filesystem::equivalent(linux_->rules, root / "prefix" / "share" / "mm6r" / "rules"));
+    CHECK(linux_->written == user);
+    // mm6r.app/Contents/Resources (SDL's base path) with share/mm6r in it.
+    const auto resources = root / "mm6r.app" / "Contents" / "Resources";
+    install(resources / "share" / "mm6r");
+    const auto app = mm6r::app::installedFiles(resources, user);
+    REQUIRE(app.has_value());
+    CHECK(app->lang == resources / "share" / "mm6r" / "lang");
+    CHECK(mm6r::app::settingsFile(resources, *app) == user / "mm6r.ini");
+    std::filesystem::remove_all(root);
+}
+
+TEST_CASE("places: the game's folder chosen is kept, and forgotten when the game is gone") {
+    const auto root = std::filesystem::temp_directory_path() / "mm6r-remember-test";
+    std::filesystem::remove_all(root);
+    const auto game = root / "Spiele \xC3\xBC" / "MM6";
+    std::filesystem::create_directories(game / "data");
+    std::ofstream(game / "data" / "icons.lod") << "x";
+    const auto user = root / "user";
+    CHECK_FALSE(mm6r::app::rememberedGame(user).has_value());
+    CHECK(mm6r::app::rememberGame(user, game)); // the folder is made
+    CHECK(mm6r::app::rememberedGame(user) == game);
+    std::filesystem::remove_all(game / "data");
+    CHECK_FALSE(mm6r::app::rememberedGame(user).has_value());
+    std::filesystem::remove_all(root);
+}

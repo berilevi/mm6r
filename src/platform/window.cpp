@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <cstdint>
 #include <string_view>
@@ -520,6 +521,58 @@ std::filesystem::path programDirectory() {
     const std::string_view text(base);
     const std::filesystem::path dir{std::u8string(text.begin(), text.end())};
     return dir.has_filename() ? dir : dir.parent_path();
+}
+
+std::filesystem::path userDirectory() {
+    char* path = SDL_GetPrefPath(nullptr, "mm6r");
+    const std::string_view text(path != nullptr ? path : "");
+    std::filesystem::path directory{std::u8string(text.begin(), text.end())};
+    SDL_free(path);
+    return directory;
+}
+
+Result<std::optional<std::filesystem::path>> askFolder(const std::string& title) {
+    // The answer comes from the events pumped here, or from another thread;
+    // perhaps after the program has stopped waiting, so both hold it.
+    struct Answer {
+        std::optional<std::filesystem::path> folder;
+        std::optional<std::string> error;
+        std::atomic<bool> given = false;
+    };
+    const auto answer = std::make_shared<Answer>();
+    const auto take = [](void* data, const char* const* files, int /*filter*/) {
+        const std::unique_ptr<std::shared_ptr<Answer>> held(static_cast<std::shared_ptr<Answer>*>(data));
+        Answer& to = **held;
+        if (files == nullptr) {
+            to.error = SDL_GetError();                     // of this thread
+        } else if (*files != nullptr && **files != '\0') { // zenity dismissed: an empty name
+            const std::string_view text(*files);
+            to.folder = std::filesystem::path(std::u8string(text.begin(), text.end()));
+        }
+        to.given = true;
+    };
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
+    SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, take,
+                                     std::make_unique<std::shared_ptr<Answer>>(answer).release(), props);
+    // Ended from outside (Ctrl+C, a signal) it is as dismissed.
+    while (!answer->given && !SDL_HasEvent(SDL_EVENT_QUIT)) {
+        SDL_PumpEvents();
+        SDL_Delay(10);
+    }
+    SDL_DestroyProperties(props);
+    if (!answer->given) {
+        return std::optional<std::filesystem::path>();
+    }
+    if (answer->error) {
+        return makeError("no folder dialog", *answer->error);
+    }
+    return answer->folder;
+}
+
+void showMessage(const std::string& title, const std::string& text, bool error) {
+    SDL_ShowSimpleMessageBox(error ? SDL_MESSAGEBOX_ERROR : SDL_MESSAGEBOX_INFORMATION, title.c_str(),
+                             text.c_str(), nullptr);
 }
 
 std::optional<Event> pollEvent() {

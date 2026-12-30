@@ -13,7 +13,8 @@ struct OwnFiles {
     std::filesystem::path ui;    // ui/: layouts, images, the settings as shipped
     std::filesystem::path lang;  // lang/*.json
     // What mm6r writes of its own (the images it makes, the notes of F6 and
-    // of slow frames): mm6r\ shipped, else the program's folder.
+    // of slow frames): mm6r\ shipped, the user's folder of the system
+    // installed, else the program's folder.
     std::filesystem::path written;
 };
 
@@ -22,6 +23,13 @@ struct OwnFiles {
 // (its rules/, ui/ and lang/), written into `programDir`.
 [[nodiscard]] OwnFiles ownFilesFor(const std::filesystem::path& programDir,
                                    const std::filesystem::path& sourceTree);
+
+// The own files of a program installed apart from the game, in share/mm6r in
+// its folder (a macOS app: its Resources) or beside it (a Linux prefix:
+// bin/ and share/). Such a place is not to be written in: what mm6r writes
+// goes to `userDir`. None when it is not installed so.
+[[nodiscard]] std::optional<OwnFiles> installedFiles(const std::filesystem::path& programDir,
+                                                     const std::filesystem::path& userDir);
 
 // The source tree a program built in it runs from: the nearest of
 // `programDir` and the folders above it that holds rules/mm6.json.
@@ -33,6 +41,12 @@ struct OwnFiles {
 // Whether `dir` holds the original game: its data\icons.lod, the names in
 // any case.
 [[nodiscard]] bool holdsGame(const std::filesystem::path& dir);
+
+// The game's folder the player chose at an earlier start, kept in `written`;
+// none when there is none or it holds no game any more.
+[[nodiscard]] std::optional<std::filesystem::path> rememberedGame(const std::filesystem::path& written);
+// Keeps it; false when it cannot be written.
+[[nodiscard]] bool rememberGame(const std::filesystem::path& written, const std::filesystem::path& game);
 
 // The game's folder: the one given as the argument, else MM6R_DATA_PATH's,
 // else the program's own if it holds the game; without a separator at the

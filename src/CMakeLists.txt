@@ -6,13 +6,19 @@ add_library(mm6r::options ALIAS mm6r_options)
 target_compile_features(mm6r_options INTERFACE cxx_std_20)
 
 if(MSVC)
-    target_compile_options(mm6r_options INTERFACE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus)
+    target_compile_options(mm6r_options INTERFACE /W4 $<$<BOOL:${MM6R_WARNINGS_AS_ERRORS}>:/WX> /permissive- /utf-8 /Zc:__cplusplus)
     target_compile_definitions(mm6r_options INTERFACE NOMINMAX WIN32_LEAN_AND_MEAN)
 else()
-    target_compile_options(mm6r_options INTERFACE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(mm6r_options INTERFACE -Wall -Wextra -Wpedantic
+                                                 $<$<BOOL:${MM6R_WARNINGS_AS_ERRORS}>:-Werror>)
     # No a * b + c rounded once where the processor can (ARM, not x86-64's
     # baseline): the simulation is the same on every platform.
     target_compile_options(mm6r_options INTERFACE -ffp-contract=off)
+endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Only the libraries that are called: SDL and bgfx load X11, Vulkan and
+    # OpenGL at run time. Debian's linker does so of itself, Fedora's does not.
+    target_link_options(mm6r_options INTERFACE LINKER:--as-needed)
 endif()
 
 # mm6r_add_module(<name> [SOURCES ...] [DEPS ...])

@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -13,6 +14,9 @@
 namespace mm6r::app {
 
 namespace {
+
+// Where the game's folder the player chose is kept, among the files written.
+constexpr const char* kGameFolderFile = "game-folder.txt";
 
 // The entry of `dir` named `name` in any case (the game's folders differ:
 // DATA, Data, data).
@@ -33,6 +37,18 @@ std::optional<std::filesystem::path> childNamed(const std::filesystem::path& dir
 }
 
 } // namespace
+
+std::optional<OwnFiles> installedFiles(const std::filesystem::path& programDir,
+                                       const std::filesystem::path& userDir) {
+    for (const auto& share : {programDir / "share" / "mm6r", programDir / ".." / "share" / "mm6r"}) {
+        std::error_code error;
+        if (std::filesystem::is_regular_file(share / "rules" / "mm6.json", error)) {
+            return OwnFiles{
+                .rules = share / "rules", .ui = share / "ui", .lang = share / "lang", .written = userDir};
+        }
+    }
+    return std::nullopt;
+}
 
 OwnFiles ownFilesFor(const std::filesystem::path& programDir, const std::filesystem::path& sourceTree) {
     const auto shipped = programDir / "mm6r";
@@ -63,6 +79,10 @@ std::optional<std::filesystem::path> sourceTreeAbove(const std::filesystem::path
 const OwnFiles& ownFiles() {
     static const OwnFiles files = [] {
         const auto programDir = platform::programDirectory();
+        // The user's folder is asked for (and made) only when it is needed.
+        if (installedFiles(programDir, {})) {
+            return *installedFiles(programDir, platform::userDirectory());
+        }
         return ownFilesFor(programDir, sourceTreeAbove(programDir).value_or(programDir));
     }();
     return files;
@@ -71,6 +91,23 @@ const OwnFiles& ownFiles() {
 bool holdsGame(const std::filesystem::path& dir) {
     const auto data = childNamed(dir, "data");
     return data && childNamed(*data, "icons.lod").has_value();
+}
+
+std::optional<std::filesystem::path> rememberedGame(const std::filesystem::path& written) {
+    std::ifstream in(written / kGameFolderFile, std::ios::binary);
+    const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    const std::filesystem::path dir(std::u8string(text.begin(), text.end()));
+    return !dir.empty() && holdsGame(dir) ? std::optional(dir) : std::nullopt;
+}
+
+bool rememberGame(const std::filesystem::path& written, const std::filesystem::path& game) {
+    std::error_code error;
+    std::filesystem::create_directories(written, error);
+    std::ofstream out(written / kGameFolderFile, std::ios::binary);
+    const auto text = game.u8string();
+    out << std::string(text.begin(), text.end());
+    out.close();
+    return out.good();
 }
 
 bool canWriteInto(const std::filesystem::path& dir) {

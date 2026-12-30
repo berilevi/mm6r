@@ -292,19 +292,58 @@ std::optional<std::filesystem::path> dataPathVariable() {
     return std::filesystem::path(value);
 }
 
+// The game's folder of a program started by itself (from the desktop): the
+// one chosen before, else the player is asked until a folder holds the game
+// or they give up (none).
+core::Result<std::optional<std::filesystem::path>> chosenGame(const ui::Strings& strings) {
+    if (auto kept = rememberedGame(ownFiles().written)) {
+        return kept;
+    }
+    using Chosen = std::optional<std::filesystem::path>;
+    const auto title = strings.get("ui.start.title");
+    platform::showMessage(title, strings.get("ui.start.choose"), /*error=*/false);
+    while (true) {
+        const auto folder = platform::askFolder(strings.get("ui.start.folder"));
+        if (!folder) {
+            return core::makeError(strings.get("ui.start.noDialog"), folder.error().context);
+        }
+        if (!folder.value()) {
+            return Chosen();
+        }
+        const auto& dir = *folder.value();
+        if (holdsGame(dir)) {
+            if (!rememberGame(ownFiles().written, dir)) {
+                core::logger("app")->warn("the game's folder cannot be kept in {}",
+                                          ownFiles().written.generic_string());
+            }
+            return Chosen(dir);
+        }
+        platform::showMessage(title, strings.get("ui.start.notTheGame"), /*error=*/true);
+    }
+}
+
 // The game from the log's first line to the exit code.
 int play(const Arguments& args) {
     const auto log = core::logger("app");
-    const auto fail = [&log](const core::Error& error) {
+    // Started by itself (from the desktop) nobody sees the log: an error is
+    // shown in a window too.
+    bool byItself = false;
+    const auto fail = [&log, &byItself](const core::Error& error) {
         log->critical("{}: {}", error.message, error.context);
+        if (byItself) {
+            platform::showMessage("mm6r", std::format("{}: {}", error.message, error.context),
+                                  /*error=*/true);
+        }
         return 1;
     };
     // mm6r's own files written: beside the program, else in the user's
     // folder of programs' data where Windows lets write without rights of
-    // an administrator; nowhere else (ADR-0017).
+    // an administrator; nowhere else (ADR-0017). Installed, in the user's
+    // folder at once: a file made in mm6r.app would break its signature.
     const auto programDir = platform::programDirectory();
+    const auto logPlace = installedFiles(programDir, {}) ? ownFiles().written : programDir;
     const auto userData = localAppData();
-    const auto logDir = ownWrittenFolder(programDir, canWriteInto(programDir), userData);
+    const auto logDir = ownWrittenFolder(logPlace, canWriteInto(logPlace), userData);
     std::error_code noFolder;
     if (!logDir.empty()) {
         std::filesystem::create_directories(logDir, noFolder);
@@ -315,7 +354,7 @@ int play(const Arguments& args) {
     if (logged) {
         log->info("log: {}", (logDir / "mm6r.log").generic_string());
     } else {
-        log->warn("no log file: {} cannot be written", programDir.generic_string());
+        log->warn("no log file: {} cannot be written", logPlace.generic_string());
     }
     {
         // The crash window's words (lang/), read now: a crash reads nothing.
@@ -330,8 +369,8 @@ int play(const Arguments& args) {
     platform::setCrashNote("system", platform::systemText());
     // The game's folder: given, else MM6R_DATA_PATH's, else the program's own
     // as shipped into it (ADR-0017).
-    const auto gameDir = gameFolder(args.gameDir, dataPathVariable(), platform::programDirectory());
-    if (!args.valid || !gameDir) {
+    auto gameDir = gameFolder(args.gameDir, dataPathVariable(), programDir);
+    if (!args.valid) {
 #if defined(MM6R_DEVELOPER_OPTIONS)
         log->critical("usage: mm6r [--map=<file.odm|file.blv>] [--party=<save.mm6>] [--press=<keys>] "
                       "[--shot=<file.png>] [--frames=<n>] [--at=x,y,z,yaw] [--ticks=<n>] [--learn=<spells>] "
@@ -344,6 +383,27 @@ int play(const Arguments& args) {
             "into the game's folder)");
 #endif
         return 2;
+    }
+    auto platform = platform::Platform::create();
+    if (!platform) {
+        return fail(platform.error());
+    }
+    // None of them: the folder chosen before, else the player is asked.
+    if (!gameDir) {
+        byItself = true;
+        const auto strings = ui::Strings::load(ownFiles().lang / "en.json");
+        if (!strings) {
+            return fail(strings.error());
+        }
+        auto chosen = chosenGame(strings.value());
+        if (!chosen) {
+            return fail(chosen.error());
+        }
+        gameDir = std::move(chosen).value();
+        if (!gameDir) {
+            log->info("no folder of the game chosen");
+            return 0;
+        }
     }
     // mm6r's own files: the folder mm6r beside the program, else the source tree's.
     auto ruleset = rules::loadRuleset(ownFiles().rules, "mm6");
@@ -417,10 +477,6 @@ int play(const Arguments& args) {
         log->warn("no sound device: the game is silent");
     } else {
         mixer->setBehind({.gain = rules.sounds.behindGain, .cutoff = rules.sounds.behindCutoff});
-    }
-    auto platform = platform::Platform::create();
-    if (!platform) {
-        return fail(platform.error());
     }
     // The player's settings: mm6r's section of the game's mm6.ini, shared
     // with the original (ADR-0017; mm6r.ini of a build run on a game

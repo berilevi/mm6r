@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=mm6r
+Comment=A new engine for a 1998 role-playing game, played from your own copy
+Exec=mm6r
+Icon=mm6r
+Terminal=false
+Categories=Game;RolePlaying;

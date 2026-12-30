@@ -26,6 +26,8 @@ References (`tests/golden/*.json`) contain **only numbers** taken from the origi
 
 A simulation with a fixed seed and recorded input must produce a bit-identical state on all platforms: the test compares the state hash after N steps. Floating point — no `-ffast-math`, `-ffp-contract=off`, identical flags on all compilers.
 
+On macOS and Linux `scripts/build.sh` builds and runs the tests, with `--game DIR` those with original data too: `building.md`.
+
 ## CI
 
 - Matrix: Windows MSVC, Linux GCC, Linux Clang on every pull request and push to `main`; macOS AppleClang only when the workflow is run by hand (Actions, CI, Run workflow, on any branch), and always on `main` before a release (`release.md`): GitHub's macOS runners were often not to be had, and a job left without one was cancelled.

@@ -16,6 +16,8 @@ The beta is given out as a zip, without an installer. The player has the origina
 - The saves stay in the game's `Saves` (ADR-0015).
 - Where the game's folder or `mm6r\` may not be written (`Program Files`), ADR-0019 says where mm6r writes instead.
 - The zip (`scripts/package.py`) holds `mm6r.exe`, the MSVC runtime it needs (app-local, until the static runtime of M14), `mm6r\` with `rules/`, `ui/`, `lang/`, and `mm6r-readme.txt`; nothing of the original.
+- On macOS and Linux a package is installed apart from the game: `mm6r.app` has mm6r's own files in `Contents/Resources/share/mm6r`, a Linux package in `share/mm6r` beside its `bin/` (`app::installedFiles`). Such a place is not written in: the settings (`mm6r.ini`), the images made once, the notes, the log and the crash reports go into the user's folder of the system (`SDL_GetPrefPath`). The packages are made by `scripts/package_unix.py`.
+- Without an argument, `MM6R_DATA_PATH` or the game beside the program, mm6r asks for the game's folder and keeps the answer in `game-folder.txt`, among the files it writes. The next start takes it from there and asks again only when that folder no longer holds the game.
 
 ## Consequences
 

@@ -95,6 +95,7 @@ Every file exists as `docs/en/<file>` and `docs/ru/<file>`.
 | `09-roadmap.md` | Milestones M0–M14 with tasks and acceptance criteria |
 | `10-testing.md` | Test strategy, golden tests, CI |
 | `11-coding-standards.md` | Code style, errors, warnings, logging, performance |
+| `building.md` | Building, testing and packing on macOS and Linux: environments, scripts, differences |
 | `release.md` | Release process |
 | `reference-run.md` | Running the original from disc images for comparison |
 | `adr/` | Architecture decision records |

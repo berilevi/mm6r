@@ -177,6 +177,13 @@
     "notLoaded": "The save could not be loaded",
     "notSaved": "The game could not be saved",
     "notYet": "Not made yet",
-    "saved": "Game saved"
+    "saved": "Game saved",
+    "start": {
+      "title": "mm6r",
+      "choose": "mm6r plays the original game from your own copy. Choose the folder it is installed in: the one with the folder \"data\".",
+      "folder": "The folder of the installed game",
+      "noDialog": "The system has no dialog to choose the game's folder. Start mm6r with the folder instead: mm6r /path/to/the/game",
+      "notTheGame": "That folder does not hold the game: it has no \"data\" folder with icons.lod in it. Choose another."
+    }
   }
 }

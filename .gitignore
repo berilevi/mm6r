@@ -48,5 +48,7 @@ CMakeUserPresets.json
 # Local tweaks of the rules (04)
 rules/user/
 
+__pycache__/
+
 # Packed builds (scripts/package.py)
 /dist/

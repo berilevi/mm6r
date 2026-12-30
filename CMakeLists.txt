@@ -8,6 +8,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
 option(MM6R_BUILD_TESTS "Build unit tests" ON)
+option(MM6R_WARNINGS_AS_ERRORS "Stop at a warning of the compiler; off only for a player's own build (scripts/build.sh)" ON)
 option(MM6R_BUILD_TOOLS "Build developer tools (mm6tool, mm6viewer, the Total Commander plugin)" ON)
 option(MM6R_DEVELOPER_OPTIONS "The developer's own options of mm6r (--card), not in what players get" OFF)
 

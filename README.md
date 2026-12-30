@@ -98,7 +98,41 @@ saves before playing a beta. The zip's `mm6r-readme.txt` lists the keys and how 
 
 ## Building
 
-C++20, CMake presets, Conan 2, bgfx and SDL3.
+### macOS and Linux
+
+One script does everything: it fetches the build tools and the libraries, builds, tests and packs.
+
+```bash
+git clone https://github.com/vvv104/mm6r.git && cd mm6r
+scripts/build.sh                        # Linux, the first time: scripts/build.sh --install-packages
+```
+
+| | Needed before | Result in `dist/` |
+| --- | --- | --- |
+| macOS 13.3 or newer | `xcode-select --install` | `mm6r-<version>-macos-<arch>.zip` with `mm6r.app` |
+| Ubuntu 24.04, Debian 13 | `sudo apt install build-essential git pkg-config python3-venv` | `mm6r-<version>-linux-<arch>.tar.gz` |
+| Fedora | `sudo dnf install gcc-c++ libstdc++-static git perl pkgconf python3` | the same |
+| any system with Docker | nothing else: `scripts/build_docker.sh` | the same, for Ubuntu 24.04 and newer |
+
+- The first build compiles the libraries as well (SDL3, bgfx and others) and takes a while; the next
+  ones only what changed. The tools and libraries stay in `~/.cache/mm6r-build`; delete it to start over.
+- `--install-packages` lets Conan install the development packages of X11 and OpenGL with `sudo`.
+- `--game /path/to/mm6` also runs the tests that need the original's data.
+- A Linux package runs on systems as new as the one it was built on, or newer.
+
+**Playing:** start `mm6r.app`, or `bin/mm6r` of the unpacked `.tar.gz`. The first time it asks for the
+folder of the installed game (the one with `data`). GOG's Windows installer is unpacked without
+Windows by [innoextract](https://constexpr.org/innoextract/): `innoextract setup_mm6_*.exe`; the game
+is the folder `app`. The settings are in `~/Library/Application Support/mm6r` or `~/.local/share/mm6r`.
+An app built elsewhere is not notarized: macOS wants it allowed once under System Settings, Privacy & Security.
+
+**Mouse and keys:** the mouse turns the view only while Caps Lock is on; without it there is a pointer to
+click with. All keys, and what differs on a MacBook: [`packaging/mm6r-readme-macos.txt`](packaging/mm6r-readme-macos.txt),
+in the package as `README.txt`.
+
+### Windows, or by hand
+
+C++20, CMake presets, Conan 2, bgfx and SDL3; on Windows in a Visual Studio developer shell.
 
 ```bash
 conan install . -pr:a conan/profiles/release --output-folder=build/release --build=missing
